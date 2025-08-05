@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Flask Redis Demo</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 100px; }
+        #loading { display: none; color: gray; }
+        .result { margin-top: 20px; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Flask + Redis Cache Demo</h1>
+    <button onclick="loadData()">Fetch Data</button>
+    <button onclick="clearCache()" style="margin-left: 10px;">Delete Cache</button>
+     <p id="loading">Loading...</p>
+    <div class="result" id="result"></div>
+
+    <script>
+        function loadData() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').innerHTML = '';
+
+            fetch('/data')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('result').innerHTML =
+                        `<strong>Source:</strong> ${data.source}<br><strong>Data:</strong> ${data.data}`;
+                })
+                .catch(err => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('result').innerHTML = 'Error fetching data';
+                });
+        }
+      function clearCache() {
+        document.getElementById('loading').style.display = 'block';
+        fetch('/clear-cache', { method: 'POST' })
+            .then(res => res.json())
+            .then(response => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('result').innerHTML = `<em>${response.message}</em>`;
+            })
+            .catch(err => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('result').innerHTML = 'Failed to clear cache';
+            });
+    }
+    </script>
+</body>
+</html>
